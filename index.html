@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Allergen-Detektiv</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Nunito", system-ui, sans-serif;
+      color: #26342b;
+      background:
+        radial-gradient(circle at top left, rgba(247, 203, 87, 0.24), transparent 34rem),
+        radial-gradient(circle at bottom right, rgba(142, 188, 143, 0.25), transparent 30rem),
+        #ffffff;
+    }
+
+    main {
+      width: min(1120px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 28px 0 36px;
+    }
+
+    p {
+      margin: 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .choice {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      min-height: 300px;
+      padding: 0;
+      border: 3px solid transparent;
+      border-radius: 24px;
+      background: #ffffff;
+      box-shadow: 0 14px 32px rgba(46, 76, 50, 0.14);
+      cursor: pointer;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+    }
+
+    .choice:hover,
+    .choice:focus-visible {
+      transform: translateY(-5px);
+      border-color: #f4c95d;
+      box-shadow: 0 20px 44px rgba(46, 76, 50, 0.2);
+      outline: none;
+    }
+
+    .choice.selected.correct {
+      border-color: #3e8a57;
+    }
+
+    .choice.selected.wrong {
+      border-color: #d99b28;
+    }
+
+    .choice img {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      display: block;
+      object-fit: cover;
+      background: #f4f0df;
+    }
+
+    .label {
+      display: grid;
+      place-items: center;
+      min-height: 72px;
+      padding: 14px;
+      color: #26342b;
+      background: #f7f1df;
+      font-size: clamp(1.15rem, 2vw, 1.45rem);
+      font-weight: 900;
+      text-align: center;
+    }
+
+    .feedback {
+      margin-top: 22px;
+      padding: 20px;
+      border-radius: 22px;
+      background: #e5f4e5;
+      border: 2px solid rgba(62, 138, 87, 0.24);
+      color: #26342b;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(46, 76, 50, 0.11);
+    }
+
+    .feedback:empty {
+      display: none;
+    }
+
+    .feedback.wrong {
+      background: #fff1c9;
+      border-color: rgba(217, 155, 40, 0.35);
+    }
+
+    @media (max-width: 850px) {
+      .grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      main {
+        width: min(100% - 20px, 1120px);
+        padding-top: 14px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .choice {
+        min-height: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="grid" aria-label="Auswahl der möglichen Auslöser">
+      <button class="choice" type="button" data-correct="true">
+        <img src="https://images.unsplash.com/photo-1531433508147-e8168ced2650?auto=format&fit=crop&w=900&q=80" alt="Blütenpollen auf einer Blüte">
+        <span class="label">Blütenpollen</span>
+      </button>
+
+      <button class="choice" type="button" data-correct="false">
+        <img src="https://images.unsplash.com/photo-1582789991349-8f8e6eb15308?auto=format&fit=crop&w=900&q=80" alt="Katze mit Fell">
+        <span class="label">Katzenhaare</span>
+      </button>
+
+      <button class="choice" type="button" data-correct="false">
+        <img src="https://images.unsplash.com/photo-1549978113-29eb25c8177f?auto=format&fit=crop&w=900&q=80" alt="Erdnüsse">
+        <span class="label">Erdnüsse</span>
+      </button>
+
+      <button class="choice" type="button" data-correct="false">
+        <img src="https://images.unsplash.com/photo-1563308796-d87f074cb6a1?auto=format&fit=crop&w=900&q=80" alt="Wespe">
+        <span class="label">Wespenstich</span>
+      </button>
+
+      <button class="choice" type="button" data-correct="false">
+        <img src="https://images.unsplash.com/photo-1664178266066-e37e0d25e6a1?auto=format&fit=crop&w=900&q=80" alt="Schmuck">
+        <span class="label">Nickel-Schmuck</span>
+      </button>
+
+      <button class="choice" type="button" data-correct="false">
+        <img src="https://images.unsplash.com/photo-1650686036849-ff87bcaa2e9e?auto=format&fit=crop&w=900&q=80" alt="Parfümflasche">
+        <span class="label">Parfüm</span>
+      </button>
+    </section>
+
+    <p class="feedback" aria-live="polite"></p>
+  </main>
+
+  <script>
+    const choices = document.querySelectorAll(".choice");
+    const feedback = document.querySelector(".feedback");
+
+    choices.forEach((choice) => {
+      choice.addEventListener("click", () => {
+        const isCorrect = choice.dataset.correct === "true";
+
+        choices.forEach((item) => {
+          item.classList.remove("selected", "correct", "wrong");
+        });
+
+        choice.classList.add("selected", isCorrect ? "correct" : "wrong");
+        feedback.classList.toggle("wrong", !isCorrect);
+        feedback.textContent = isCorrect ? "Richtig!" : "Falsch!";
+      });
+    });
+  </script>
+</body>
+</html>
